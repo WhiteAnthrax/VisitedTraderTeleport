@@ -1,0 +1,4 @@
+0.8.3
+For 7 Days to Die V3.3, V3.4 and V3.5.
+Fixed the traders you visited in the very first session of a new world disappearing from the list the next time you loaded it, when you play single player or host the game. Visits that went missing this way come back the first time you load the save with this version. Players who joined someone else's game, and dedicated servers, were not affected.
+No save reset required.

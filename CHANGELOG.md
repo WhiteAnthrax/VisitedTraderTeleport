@@ -1,5 +1,10 @@
 # Travel Between Visited Traders Changelog
 
+## 0.8.3 - 2026-12-20 07:00 JST
+- Checked on 7 Days to Die V3.5. The same file works on V3.3, V3.4 and V3.5.
+- Fixed the traders you visited in the very first session of a new world disappearing from the list the next time you loaded it, when you play single player or host the game. The mod could not tell whose visits they were during that first session, so it filed them where it did not look later. Visits that went missing this way are still in the save, and come back the first time you load it with this version. Players who joined someone else's game, and dedicated servers, were not affected.
+- No save reset is required.
+
 ## 0.8.2 - 2026-11-19 19:30 JST
 - Fixed landing on the trader's roof instead of in front of the trader when you travel as the host or in single player, with a mod installed that makes the game take longer to place you after a teleport. SphereII Legacy Distant Terrain is one such mod. At the end of a teleport the game puts you on top of the building, and this mod moves you back down; it now waits for the game to finish placing you before it does. Players who joined someone else's game were not affected.
 - No save reset is required.
