@@ -189,9 +189,9 @@ internal static class TraderDestinationFormatter
         return VTTLocalization.Format(
             "vtt_coordinates",
             Math.Abs(x),
-            VTTLocalization.Get(x >= 0 ? "vtt_coord_east" : "vtt_coord_west"),
+            VTTLocalization.Get(CoordinateLetters.GetEastWestKey(x)),
             Math.Abs(z),
-            VTTLocalization.Get(z >= 0 ? "vtt_coord_south" : "vtt_coord_north"));
+            VTTLocalization.Get(CoordinateLetters.GetNorthSouthKey(z)));
     }
 
     public static float GetDistanceSq(TraderDestination destination, EntityPlayer player)

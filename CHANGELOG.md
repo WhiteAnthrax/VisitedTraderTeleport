@@ -3,6 +3,7 @@
 ## 0.8.3 - 2026-12-20 07:00 JST
 - Checked on 7 Days to Die V3.5. The same file works on V3.3, V3.4 and V3.5.
 - Fixed the traders you visited in the very first session of a new world disappearing from the list the next time you loaded it, when you play single player or host the game. The mod could not tell whose visits they were during that first session, so it filed them where it did not look later. Visits that went missing this way are still in the save, and come back the first time you load it with this version. Players who joined someone else's game, and dedicated servers, were not affected.
+- Fixed north and south being swapped in the coordinates shown for a destination. A trader the game's map puts at 1063 N was listed as 1063 S. Only the letter was wrong: the distance, the direction next to it and the place you arrive at were right.
 - No save reset is required.
 
 ## 0.8.2 - 2026-11-19 19:30 JST
