@@ -17,6 +17,7 @@ internal static class VisitedTraderStore
     private static readonly ITraderAreaLookup traderAreaLookup = new GameTraderAreaLookup();
     private static VisitedTraderDatabase database = new();
     private static string loadedSaveDirectory;
+    private static bool provisionalVisitsChecked;
 
     public static IReadOnlyList<TraderDestination> GetDestinations(EntityPlayer player)
     {
@@ -306,10 +307,17 @@ internal static class VisitedTraderStore
             return string.Empty;
         }
 
-        if (player is EntityPlayerLocal localPlayer &&
-            localPlayer.persistentPlayerData?.PrimaryId != null)
+        if (player is EntityPlayerLocal localPlayer)
         {
-            return localPlayer.persistentPlayerData.PrimaryId.ToString();
+            // The entity's own copy stays empty for the whole first session of a new world: the
+            // game assigns it just before it creates the data. Its own reference is filled in.
+            PlatformUserIdentifierAbs localId =
+                localPlayer.persistentPlayerData?.PrimaryId ??
+                GameManager.Instance?.GetPersistentLocalPlayer()?.PrimaryId;
+            if (localId != null)
+            {
+                return localId.ToString();
+            }
         }
 
         ClientInfo clientInfo = ConnectionManager.Instance?.Clients?.ForEntityId(player.entityId);
@@ -319,8 +327,8 @@ internal static class VisitedTraderStore
         }
 
         return player.belongsPlayerId > 0
-            ? $"belongs:{player.belongsPlayerId}"
-            : $"entity:{player.entityId}";
+            ? $"{ProvisionalPlayerKeys.BelongsPrefix}{player.belongsPlayerId}"
+            : $"{ProvisionalPlayerKeys.EntityPrefix}{player.entityId}";
     }
 
     private static TraderDestination CreateDestination(EntityTrader trader, EntityPlayer player)
@@ -467,6 +475,42 @@ internal static class VisitedTraderStore
 
     private static void EnsureLoaded()
     {
+        LoadIfSaveChanged();
+        AdoptProvisionalVisits();
+    }
+
+    // Hands visits stored under an entity id to the player hosting this world, the only one
+    // they can belong to: everyone else is known by account id from the moment they connect.
+    // A dedicated server has no local player and never gets past the first check. Not part of
+    // the load itself because the local player may not exist yet when that happens.
+    private static void AdoptProvisionalVisits()
+    {
+        if (provisionalVisitsChecked)
+        {
+            return;
+        }
+
+        EntityPlayerLocal localPlayer = GameManager.Instance?.World?.GetPrimaryPlayer();
+        string playerKey = GetPlayerKey(localPlayer);
+        if (string.IsNullOrEmpty(playerKey) || ProvisionalPlayerKeys.IsProvisional(playerKey))
+        {
+            return;
+        }
+
+        provisionalVisitsChecked = true;
+        if (ProvisionalPlayerKeys.Adopt(database, playerKey) == 0)
+        {
+            return;
+        }
+
+        SaveDatabase();
+        Debug.Log(
+            $"[VisitedTraderTeleport] Restored visits recorded before the player's account was known: " +
+            $"{database.VisitsByPlayer[playerKey].Count} visits for {localPlayer.PlayerDisplayName}.");
+    }
+
+    private static void LoadIfSaveChanged()
+    {
         string saveDirectory = GetSaveDirectory();
         if (string.Equals(saveDirectory, loadedSaveDirectory, StringComparison.OrdinalIgnoreCase))
         {
@@ -474,6 +518,7 @@ internal static class VisitedTraderStore
         }
 
         loadedSaveDirectory = saveDirectory;
+        provisionalVisitsChecked = false;
         LegacyDestinations.Clear();
         database = new VisitedTraderDatabase();
 
